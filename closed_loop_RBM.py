@@ -25,10 +25,7 @@ pl.rcParams['mathtext.bf'] = 'Times New Roman:bold'
 
 seed = int(time.time())
 print(seed)
-#seed = 1760599365
-#seed = 1760447653
-#1760563487
-##################1760599365
+
 np.random.seed(seed)
 outdirectory = 'out5'+str(seed)
 
@@ -124,7 +121,7 @@ Stest[0] = np.copy(v[Stest_i])
 
 #indeces of loglikelihood matrix are (s, l) where s is the data generated at the s-th training loop, while l is the rbm
 #trained at the l-th training loop
-#loops = 300
+
 loops = 300
 
 entropy = np.zeros((loops+1))
@@ -234,84 +231,6 @@ for frac in fractions:
     np.savetxt('./'+outdirectory+'/'+'entropy_'+str(frac)+'_'+str(seed)+'.txt', np.array(entropy))
 
 
-# In[5]:
-
-'''
-import seaborn as sns
-s = sns.heatmap(loglikelihood_train, vmin = np.min(loglikelihood_train[loglikelihood_train>-np.inf]), cbar_kws={'label': r'$\langle \log p(v;\theta)\rangle$'})
-s.set_xlabel('RBM training loop', fontsize=20)
-s.set_ylabel('data sampling loop', fontsize=20)
-#pl.savefig('logp_loop.png',dpi=300)
-pl.show()
-'''
-
-# In[6]:
-
-'''
-fig, ax = pl.subplots(figsize=(8,8))
-blues = truncate_colormap(cm.get_cmap('viridis'))
-
-norm_b = Normalize(vmin = np.min(fractions), vmax = np.max(fractions))
-
-for i,frac in enumerate(fractions):
-
-    loglikelihood_train = np.loadtxt('./'+outdirectory+'/'+'loglikelihood_train'+str(frac)+'_'+str(seed)+'.txt')
-    loglikelihood_test = np.loadtxt('./'+outdirectory+'/'+'loglikelihood_test'+str(frac)+'_'+str(seed)+'.txt')
-	
-    for loop in range(loops):
-
-        if loop==0 and i==0:
-            ax.scatter(loop+1, loglikelihood_train[loop,loop+1], c = frac, cmap= blues, norm=norm_b, s=50, label=r'$\theta_l,\; D_{l-1}$')
-            ax.scatter(loop+1, loglikelihood_train[loop,loop], color = 'red', marker ='x', s=15, label=r'$\theta_{l-1},\; D_{l-1}$')
-        else:
-            sc = ax.scatter(loop+1, loglikelihood_train[loop,loop+1], c = frac, cmap= blues, norm=norm_b, s=50)
-            ax.scatter(loop+1, loglikelihood_train[loop,loop], color = 'red', marker ='x',s=15)
-	
-    if i == 0:		
-        ax.scatter(range(loops+1), loglikelihood_train[0,:],marker = 's', facecolors = 'none', edgecolors='r',label =r'$\theta_l,\; D_0$')#, c = np.zeros(loglikelihood_train[0,:].shape)+frac, cmap= blues, norm=norm_b, s = 50, marker ='o', facecolors = 'none',label =r'$\theta_l,\; D_0$')      
-        ax.scatter(range(loops+1), loglikelihood_test[0,:],marker = 's', facecolors = 'none', edgecolors='b',label =r'$\theta_l,\; D_{test}$')#c = np.zeros(loglikelihood_test[0,:].shape)+frac, cmap= blues, norm=norm_b, s = 50, marker ='*', label =r'$\theta_l,\; D_0,test$')
-    else:
-        ax.scatter(range(loops+1), loglikelihood_train[0,:],marker = '*', facecolors = 'none', edgecolors='r')#, c = np.zeros(loglikelihood_train[0,:].shape)+frac, cmap= blues, norm=norm_b, s = 50, marker ='o',facecolors = 'none')
-        ax.scatter(range(loops+1), loglikelihood_test[0,:],marker = '*', facecolors = 'none', edgecolors='b')#, c = np.zeros(loglikelihood_test[0,:].shape)+frac, cmap= blues, norm=norm_b, s = 50, marker ='*')
-        
-ax.set_xlabel(r'training loop $l$', fontsize = 30)
-ax.set_ylabel(r'$\langle \log \; p(v|\theta_l) \rangle_{D_{l\prime}} $', fontsize = 35)
-ax.tick_params(labelsize=30)
-pl.grid(True)
-pl.legend(fontsize=25)
-#cbar = fig.colorbar(sc, ax=ax, fraction=0.05, pad=0.04)
-#cmin, cmax = 0., np.max(fractions)
-#cbar.set_ticks([0, np.max(fractions)])
-#cbar.set_label(r'$f (\%)$', labelpad =-30, fontsize=30)
-#cbar.ax.tick_params(labelsize=30)
-pl.savefig('fig_logL_'+str(seed)+'.png',bbox_inches= 'tight', dpi=300)
-pl.show()
-
-'''
-# In[7]:
-
-'''
-fig, ax = pl.subplots(figsize=(8,8))
-for i,frac in enumerate(fractions):
-
-    entropy = np.loadtxt('entropy_'+str(frac)+'_'+str(seed)+'.txt')
-    
-    for loop in range(loops):
-        sc = ax.scatter(loop, entropy[loop],  c = frac, cmap= blues, norm=norm_b)
-        
-ax.set_xlabel(r'training loop $l$', fontsize = 30)
-ax.set_ylabel(r'entropy of $D_l$', fontsize = 30)
-ax.tick_params(labelsize=25)
-pl.grid(True)
-cbar = fig.colorbar(sc, ax=ax, fraction=0.05, pad=0.04)
-cmin, cmax = 0., 100
-cbar.set_ticks([0, 100])
-cbar.set_label('fraction of held-out data', labelpad =-30, fontsize=30)
-cbar.ax.tick_params(labelsize=30)
-#pl.savefig('fig_entropy.png',dpi=300)
-pl.show()
-
-'''
 
 
 
